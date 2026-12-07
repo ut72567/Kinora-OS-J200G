@@ -21,3 +21,4 @@ All milestones follow strict verification discipline:
 - **Automated Tests & Visual Inspection (`EMULATOR TESTED`):**
   - `tests/test_kinora.c`, `tests/run-smoke.sh` (10 screens), `tests/ppm_to_png.py` (visually inspected all 10 `540×960` PNG screens), `tests/test_ipc.py` (live `AF_UNIX` IPC & battery safety gate), `tests/test_packaging.py`, and `tests/check_musl_portability.py`.
   - Fixed header `Back` button clipping, `8 px` Terminal/Editor OSK clear strip, Quick Settings nav-bar highlight, and daemon socket cleanup discovered during inspection and testing.
+  - Added `ui/libkinora-ui/src/kinora_drm_uapi.h` fallback header (ARMv7 UAPI ABI parity verified) and `_XOPEN_SOURCE 700` cleanup so `alpine:3.21` (`linux/arm/v7`, `musl 1.2.5`, `gcc 14.2.0`) compiles and passes `alpine-musl-test` and `e2fsck -fn out/kinora-rootfs.ext4` in GitHub Actions CI (run `47926084848`).
