@@ -48,19 +48,25 @@ static void probe_network(net_status_t *ns) {
             while ((de = readdir(d)) != NULL) {
                 if (de->d_name[0] == '.') continue;
                 char oper_path[512], oper[32] = "unknown";
-                snprintf(oper_path, sizeof(oper_path), "%s/%s/operstate", net_dir, de->d_name);
-                kinora_read_str(oper_path, oper, sizeof(oper));
+                if (snprintf(oper_path, sizeof(oper_path), "%s/%s/operstate", net_dir, de->d_name) < (int)sizeof(oper_path)) {
+                    kinora_read_str(oper_path, oper, sizeof(oper));
+                }
 
                 char phy_path[512];
-                snprintf(phy_path, sizeof(phy_path), "%s/%s/phy80211", net_dir, de->d_name);
                 struct stat st;
-                if (stat(phy_path, &st) == 0 || strncmp(de->d_name, "wlan", 4) == 0) {
+                bool is_wifi = (strncmp(de->d_name, "wlan", 4) == 0);
+                if (!is_wifi &&
+                    snprintf(phy_path, sizeof(phy_path), "%s/%s/phy80211", net_dir, de->d_name) < (int)sizeof(phy_path) &&
+                    stat(phy_path, &st) == 0) {
+                    is_wifi = true;
+                }
+                if (is_wifi) {
                     ns->wifi_present = true;
-                    snprintf(ns->wifi_iface, sizeof(ns->wifi_iface), "%s", de->d_name);
-                    snprintf(ns->wifi_state, sizeof(ns->wifi_state), "%s", oper);
+                    snprintf(ns->wifi_iface, sizeof(ns->wifi_iface), "%.31s", de->d_name);
+                    snprintf(ns->wifi_state, sizeof(ns->wifi_state), "%.31s", oper);
                 } else if (strncmp(de->d_name, "usb", 3) == 0 || strncmp(de->d_name, "rndis", 5) == 0) {
                     ns->usb_gadget_present = true;
-                    snprintf(ns->usb_iface, sizeof(ns->usb_iface), "%s", de->d_name);
+                    snprintf(ns->usb_iface, sizeof(ns->usb_iface), "%.31s", de->d_name);
                 }
             }
             closedir(d);
@@ -181,7 +187,7 @@ int main(int argc, char **argv) {
                     if (strcmp(req, "PING") == 0) snprintf(resp, sizeof(resp), "PONG\n");
                     else if (strcmp(req, "STATUS") == 0) format_net_status(&ns, resp, sizeof(resp));
                     else snprintf(resp, sizeof(resp), "ERR unknown_command\n");
-                    (void)write(cfd, resp, strlen(resp));
+                    if (write(cfd, resp, strlen(resp)) < 0) { /* ignore disconnect */ }
                 }
                 close(cfd);
             }

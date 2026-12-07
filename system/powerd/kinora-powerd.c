@@ -153,7 +153,9 @@ static void handle_client(int cfd, powerd_state_t *st) {
         snprintf(resp, sizeof(resp), "ERR unknown_command\n");
     }
 
-    (void)write(cfd, resp, strlen(resp));
+    if (write(cfd, resp, strlen(resp)) < 0) {
+        /* ignore client disconnect */
+    }
 }
 
 int main(int argc, char **argv) {

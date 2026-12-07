@@ -95,7 +95,7 @@ int kinora_read_battery(kinora_battery_t *out) {
         if (strcmp(type_val, "Battery") != 0) continue;
 
         out->available = true;
-        snprintf(out->supply_name, sizeof(out->supply_name), "%s", de->d_name);
+        snprintf(out->supply_name, sizeof(out->supply_name), "%.63s", de->d_name);
 
         char field_path[512];
         int64_t v = 0;
