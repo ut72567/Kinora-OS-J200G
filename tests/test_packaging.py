@@ -2,6 +2,7 @@
 """Packaging integrity tests for kinora_mkbootimg, initramfs, and rootfs overlay."""
 
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -85,7 +86,8 @@ def test_initramfs_and_rootfs_overlay() -> None:
         rootfs = os.path.join(out_dir, "rootfs")
         ext4_img = os.path.join(out_dir, "kinora-rootfs.ext4")
         assert os.path.isfile(ext4_img) and os.path.getsize(ext4_img) == 16 * 1024 * 1024
-        subprocess.check_call(["/sbin/e2fsck", "-fn", ext4_img], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        e2fsck_bin = shutil.which("e2fsck") or "/sbin/e2fsck"
+        subprocess.check_call([e2fsck_bin, "-fn", ext4_img], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         assert os.path.islink(os.path.join(rootfs, "etc/runlevels/boot/kinora-zram"))
         for svc in ("kinora-powerd", "kinora-netd", "kinora-shell"):
             assert os.path.islink(os.path.join(rootfs, f"etc/runlevels/default/{svc}"))
