@@ -3,7 +3,9 @@
 All milestones follow strict verification discipline:
 `IMPLEMENTED` -> `BUILD SUCCESSFUL` -> `EMULATOR TESTED` -> `HARDWARE TESTED` -> `VERIFIED`.
 
-## [0.1.0-dev] — Foundation, Verification Suite & UI Validation (`2026-12-07`)
+## [0.1.0] — Initial Linux Foundation (`2026-12-07`, Pre-Release)
+
+> **Milestone Gate (`DEVELOPMENT_ROADMAP.md`):** `BUILD SUCCESSFUL` in CI & `EMULATOR TESTED` (`qemu-arm-static` + `alpine:3.21` `linux/arm/v7` `musl`). Physical `SM-J200G` device boot and flashing: `NOT TESTED YET`.
 
 ### Added
 - **Documentation & Architecture:**

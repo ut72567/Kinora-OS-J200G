@@ -20,7 +20,8 @@
 | **`libkinora-ui`** | `ui/libkinora-ui/` | `EMULATOR TESTED` | Damage tracking, headless PPM export, synthetic touch/key queue tested natively, via `qemu-arm-static`, and in Alpine `armv7` `musl` CI (`kinora_drm_uapi.h` ABI parity verified); DRM/fbdev hardware paths `NOT TESTED YET` |
 | **`kinora-shell` + 6 Core Apps** | `compositor/`, `applications/` | `EMULATOR TESTED` | All 10 rendered `540×960` screens (`Home`, `SysInfo`, `Settings`, `Terminal+OSK`, `Quick Settings`, `Files`, `Editor+OSK`, `Storage`, `App Switcher`, `Power Menu`) converted to PNG via `tests/ppm_to_png.py`, visually inspected, and smoke-tested in Alpine `armv7` `musl` CI |
 | **Linux Kernel (`6.x` / `3.10.x`)** | `kernel/` | `NOT STARTED (Phase 0)` | Kernel compilation & physical boot gated on physical `SM-J200G` inspection & explicit safety authorization |
-| **GitHub Publishing (`Kinora-OS-J200G`)** | `ut72567/Kinora-OS-J200G` | `VERIFIED (Published & CI Green)` | `main` live at `https://github.com/ut72567/Kinora-OS-J200G` with `.github/workflows/ci.yml` passing (`47926084848`); `ut72567/Kinora-OS` and unrelated repos untouched |
+| **`v0.1.0` GitHub Pre-Release** | `ut72567/Kinora-OS-J200G` (`v0.1.0`) | `RELEASED (Pre-Release)` | Tagged & packaged static ARMv7 binaries, rootfs/initramfs overlay, 10 UI preview PNGs, and `SHA256SUMS.txt` (`NOT TESTED YET` on physical device) |
+| **GitHub Publishing (`Kinora-OS-J200G`)** | `ut72567/Kinora-OS-J200G` | `VERIFIED (Published & CI Green)` | `main` live at `https://github.com/ut72567/Kinora-OS-J200G` with `.github/workflows/ci.yml` passing (`47926084848`, `47928902312`); `ut72567/Kinora-OS` and unrelated repos untouched |
 
 ---
 
