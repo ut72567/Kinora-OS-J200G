@@ -4,7 +4,10 @@ build/
 *.o
 *.a
 *.so
-*.d
+*.dep
+!rootfs/overlay/etc/init.d/
+!rootfs/overlay/etc/sysctl.d/
+!rootfs/overlay/etc/udev/rules.d/
 *.img
 *.dtb
 *.cpio

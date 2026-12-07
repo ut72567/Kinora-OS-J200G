@@ -1,0 +1,39 @@
+#!/sbin/openrc-run
+# OpenRC service: Configure zRAM compressed swap (lz4 primary, lzo fallback for 3.10.x)
+
+description="Kinora-OS zRAM compressed swap setup"
+
+depend() {
+    need localmount
+    before swap
+}
+
+start() {
+    ebegin "Configuring Kinora zRAM swap"
+    if [ ! -e /sys/block/zram0 ]; then
+        modprobe zram 2>/dev/null || true
+    fi
+    if [ ! -e /sys/block/zram0 ]; then
+        ewarn "zram0 device unavailable on this kernel"
+        eend 0
+        return 0
+    fi
+
+    # Probe lz4 first (6.x), fall back to lzo (3.10.x)
+    if [ -w /sys/block/zram0/comp_algorithm ]; then
+        echo lz4 > /sys/block/zram0/comp_algorithm 2>/dev/null || \
+        echo lzo > /sys/block/zram0/comp_algorithm 2>/dev/null || true
+    fi
+
+    echo 402653184 > /sys/block/zram0/disksize
+    mkswap /dev/zram0 >/dev/null 2>&1 || true
+    swapon -p 100 /dev/zram0 2>/dev/null || true
+    eend 0
+}
+
+stop() {
+    ebegin "Disabling Kinora zRAM swap"
+    swapoff /dev/zram0 2>/dev/null || true
+    echo 1 > /sys/block/zram0/reset 2>/dev/null || true
+    eend 0
+}

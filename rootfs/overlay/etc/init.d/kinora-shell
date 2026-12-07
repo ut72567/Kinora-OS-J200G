@@ -1,0 +1,17 @@
+#!/sbin/openrc-run
+# OpenRC service: kinora-shell (mobile compositor and launcher)
+
+description="Kinora-OS Mobile Shell"
+command="/usr/bin/kinora-shell"
+command_args="--auto"
+command_background="yes"
+pidfile="/run/kinora/shell.pid"
+
+depend() {
+    need localmount kinora-powerd
+    after udev seatd kinora-netd
+}
+
+start_pre() {
+    checkpath --directory --mode 0755 /run/kinora
+}

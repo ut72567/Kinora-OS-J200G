@@ -1,0 +1,17 @@
+#!/sbin/openrc-run
+# OpenRC service: kinora-powerd (battery safety, backlight, cpufreq, suspend)
+
+description="Kinora-OS Mobile Power & Thermal Daemon"
+command="/usr/bin/kinora-powerd"
+command_args="--daemon"
+command_background="yes"
+pidfile="/run/kinora/powerd.pid"
+
+depend() {
+    need localmount
+    after udev
+}
+
+start_pre() {
+    checkpath --directory --mode 0755 /run/kinora
+}

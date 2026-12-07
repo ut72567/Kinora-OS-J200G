@@ -1,0 +1,17 @@
+#!/sbin/openrc-run
+# OpenRC service: kinora-netd (Wi-Fi / USB gadget / Bluetooth hardware bridge)
+
+description="Kinora-OS Network & Radio Hardware Bridge"
+command="/usr/bin/kinora-netd"
+command_args="--daemon"
+command_background="yes"
+pidfile="/run/kinora/netd.pid"
+
+depend() {
+    need localmount
+    after udev
+}
+
+start_pre() {
+    checkpath --directory --mode 0755 /run/kinora
+}
