@@ -1,0 +1,105 @@
+#!/bin/sh
+# Kinora-OS J200G Initramfs Early Boot Script
+# Supports MicroSD rootfs (Phase 0/v0.1-v0.4) and eMMC by-name rootfs (v0.5+),
+# with hardware model guard and USB RNDIS emergency debug fallback.
+
+export PATH=/sbin:/bin:/usr/sbin:/usr/bin
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+mkdir -p /dev/pts /newroot /run /tmp
+mount -t devpts devpts /dev/pts 2>/dev/null || true
+mount -t tmpfs tmpfs /run 2>/dev/null || true
+
+# Safety guard: refuse to continue on incompatible Spreadtrum SM-J200H hardware
+if [ -r /proc/device-tree/compatible ]; then
+    COMPAT="$(tr '\0' ' ' < /proc/device-tree/compatible 2>/dev/null || true)"
+    case "$COMPAT" in
+        *sc8830*|*sprd*|*j23g*)
+            echo "[FATAL] Incompatible Spreadtrum hardware detected ($COMPAT). Halting."
+            exec /bin/sh
+            ;;
+    esac
+fi
+
+# Parse kernel cmdline overrides: kinora.root=<dev> kinora.debug=1
+ROOT_DEV=""
+DEBUG_SHELL=0
+CMDLINE="$(cat /proc/cmdline 2>/dev/null || true)"
+for arg in $CMDLINE; do
+    case "$arg" in
+        kinora.root=*) ROOT_DEV="${arg#kinora.root=}" ;;
+        kinora.debug=1) DEBUG_SHELL=1 ;;
+    esac
+done
+
+wait_for_block() {
+    dev="$1"
+    tries=0
+    while [ "$tries" -lt 30 ]; do
+        [ -b "$dev" ] && return 0
+        tries=$((tries + 1))
+        sleep 0.1 2>/dev/null || sleep 1
+    done
+    return 1
+}
+
+setup_usb_debug_gadget() {
+    # Non-fatal USB RNDIS/ECM fallback if configfs or legacy gadget is available
+    if [ -d /sys/kernel/config/usb_gadget ] || mount -t configfs none /sys/kernel/config 2>/dev/null; then
+        G=/sys/kernel/config/usb_gadget/kinora
+        if [ -d /sys/kernel/config/usb_gadget ] && [ ! -d "$G" ]; then
+            mkdir -p "$G/strings/0x409" "$G/configs/c.1/strings/0x409" "$G/functions/ecm.usb0" 2>/dev/null || true
+            echo 0x1d6b > "$G/idVendor" 2>/dev/null || true
+            echo 0x0104 > "$G/idProduct" 2>/dev/null || true
+            echo "Kinora-OS" > "$G/strings/0x409/manufacturer" 2>/dev/null || true
+            echo "SM-J200G Debug" > "$G/strings/0x409/product" 2>/dev/null || true
+            ln -s "$G/functions/ecm.usb0" "$G/configs/c.1/" 2>/dev/null || true
+            UDC="$(ls /sys/class/udc 2>/dev/null | head -n 1)"
+            [ -n "$UDC" ] && echo "$UDC" > "$G/UDC" 2>/dev/null || true
+        fi
+    fi
+    ip link set usb0 up 2>/dev/null || ifconfig usb0 172.16.42.1 netmask 255.255.255.0 up 2>/dev/null || true
+}
+
+if [ "$DEBUG_SHELL" -eq 1 ]; then
+    echo "[kinora-init] kinora.debug=1 requested; dropping to initramfs shell"
+    setup_usb_debug_gadget
+    exec /bin/sh
+fi
+
+# Candidate root devices in strict safety order:
+# 1. Explicit kinora.root= override
+# 2. MicroSD ext4 partition 2 (/dev/mmcblk1p2)
+# 3. Internal eMMC SYSTEM partition by-name (never hardcoded mmcblk0p* indices)
+CANDIDATES="${ROOT_DEV:-} /dev/mmcblk1p2 /dev/block/platform/13540000.dwmmc0/by-name/SYSTEM"
+
+MOUNTED=0
+for dev in $CANDIDATES; do
+    [ -n "$dev" ] || continue
+    if wait_for_block "$dev"; then
+        if mount -o ro "$dev" /newroot 2>/dev/null; then
+            if [ -x /newroot/sbin/init ] || [ -x /newroot/bin/busybox ]; then
+                echo "[kinora-init] Mounted rootfs from $dev"
+                MOUNTED=1
+                break
+            fi
+            umount /newroot 2>/dev/null || true
+        fi
+    fi
+done
+
+if [ "$MOUNTED" -ne 1 ]; then
+    echo "[kinora-init] No valid Kinora-OS rootfs found; starting USB debug shell"
+    setup_usb_debug_gadget
+    exec /bin/sh
+fi
+
+# Hand over pseudo-filesystems cleanly to Alpine OpenRC /sbin/init
+mount --move /proc /newroot/proc 2>/dev/null || umount /proc
+mount --move /sys /newroot/sys 2>/dev/null || umount /sys
+mount --move /dev /newroot/dev 2>/dev/null || umount /dev
+mount --move /run /newroot/run 2>/dev/null || umount /run
+
+exec switch_root /newroot /sbin/init
