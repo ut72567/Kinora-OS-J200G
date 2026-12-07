@@ -17,8 +17,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            build-essential gcc-arm-linux-gnueabihf qemu-user-static \
-            python3 cpio gzip device-tree-compiler
+            build-essential gcc-arm-linux-gnueabihf \
+            libc6-dev-armhf-cross linux-libc-dev-armhf-cross \
+            qemu-user-static python3 cpio gzip device-tree-compiler
 
       - name: Verify host environment & packaging scripts
         run: |
