@@ -27,14 +27,14 @@ void kinora_app_editor_open(const char *path) {
 
 void kinora_app_editor_draw(kinora_surface_t *s, bool osk_visible) {
     if (g_edit_len == 0) g_edit_len = strlen(g_edit_buf);
-    int area_h = osk_visible ? 500 : (s->height - 144);
+    int area_h = osk_visible ? (622 - 114) : (s->height - 144 - 16);
     kinora_fill_rect(s, (kinora_rect_t){0, 114, s->width, area_h}, KINORA_COL_BLACK);
 
     kinora_draw_text_clipped(s, (kinora_rect_t){16, 126, 360, 28}, 18, 132, g_edit_path, KINORA_COL_CYAN, 1);
     kinora_draw_text(s, 18, 148, g_status_msg, KINORA_COL_MUTED, 1);
     kinora_draw_button(s, (kinora_rect_t){416, 122, 108, 40}, "Save", false, true);
 
-    int box_h = osk_visible ? 426 : (s->height - 216);
+    int box_h = osk_visible ? 438 : (s->height - 216);
     kinora_fill_rounded_rect(s, (kinora_rect_t){14, 170, 512, box_h}, 10,
                              KINORA_COL_SURFACE, KINORA_COL_BORDER);
 

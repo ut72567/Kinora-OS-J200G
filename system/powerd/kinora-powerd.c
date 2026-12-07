@@ -219,5 +219,10 @@ int main(int argc, char **argv) {
     }
 
     close(sfd);
+    {
+        char sock_path[108];
+        snprintf(sock_path, sizeof(sock_path), "%s/powerd.sock", kinora_run_dir());
+        unlink(sock_path);
+    }
     return 0;
 }

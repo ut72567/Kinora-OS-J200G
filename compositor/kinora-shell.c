@@ -92,11 +92,11 @@ static void draw_nav_bar(kinora_surface_t *s, const shell_state_t *st) {
     kinora_draw_button(s, (kinora_rect_t){192, 918, 156, 36}, "Home",
                        st->active_app == KINORA_APP_HOME && !st->shade_open && !st->power_menu_open,
                        false);
-    const char *right_lbl =
-        (st->active_app == KINORA_APP_TERMINAL || st->active_app == KINORA_APP_EDITOR)
-            ? "OSK" : "Apps";
+    bool in_text_app = !st->shade_open && !st->power_menu_open && !st->switcher_open &&
+                       (st->active_app == KINORA_APP_TERMINAL || st->active_app == KINORA_APP_EDITOR);
+    const char *right_lbl = in_text_app ? "OSK" : "Apps";
     kinora_draw_button(s, (kinora_rect_t){368, 918, 156, 36}, right_lbl,
-                       st->switcher_open || st->prefs.osk_visible, false);
+                       st->switcher_open || (in_text_app && st->prefs.osk_visible), false);
 }
 
 static const char *g_osk_rows[3] = {
@@ -478,6 +478,42 @@ static int run_smoke_script(kinora_backend_t *backend, shell_state_t *st, const 
     handle_touch_up(st, 100, 20);
     shell_render(backend, st);
     snprintf(path, sizeof(path), "%s/05-quick-settings.ppm", out_dir);
+    kinora_backend_dump_ppm(backend, path);
+
+    /* Close Shade -> Tap Home -> Open Files tile (col 1, row 0) */
+    handle_touch_up(st, 260, 620);
+    handle_touch_up(st, 260, 930);
+    handle_touch_up(st, 16 + 1 * 130 + 40, 266 + 40);
+    shell_render(backend, st);
+    snprintf(path, sizeof(path), "%s/06-files.ppm", out_dir);
+    kinora_backend_dump_ppm(backend, path);
+
+    /* Home -> Editor tile (col 0, row 1) */
+    handle_touch_up(st, 260, 930);
+    handle_touch_up(st, 16 + 0 * 130 + 40, 266 + 144 + 40);
+    shell_render(backend, st);
+    snprintf(path, sizeof(path), "%s/07-editor.ppm", out_dir);
+    kinora_backend_dump_ppm(backend, path);
+
+    /* Home -> Storage tile (col 1, row 1) */
+    handle_touch_up(st, 260, 930);
+    handle_touch_up(st, 16 + 1 * 130 + 40, 266 + 144 + 40);
+    shell_render(backend, st);
+    snprintf(path, sizeof(path), "%s/08-storage.ppm", out_dir);
+    kinora_backend_dump_ppm(backend, path);
+
+    /* Tap Apps button in nav bar -> App Switcher */
+    handle_touch_up(st, 420, 930);
+    shell_render(backend, st);
+    snprintf(path, sizeof(path), "%s/09-switcher.ppm", out_dir);
+    kinora_backend_dump_ppm(backend, path);
+
+    /* Close Switcher -> Tap Home -> Tap Power tile (col 3, row 1) */
+    handle_touch_up(st, 260, 620);
+    handle_touch_up(st, 260, 930);
+    handle_touch_up(st, 16 + 3 * 130 + 40, 266 + 144 + 40);
+    shell_render(backend, st);
+    snprintf(path, sizeof(path), "%s/10-power-menu.ppm", out_dir);
     kinora_backend_dump_ppm(backend, path);
 
     kinora_app_terminal_shutdown();

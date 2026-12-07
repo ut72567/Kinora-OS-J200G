@@ -23,12 +23,12 @@ APP_SRCS := \
 	applications/terminal/kinora-term.c \
 	applications/editor/kinora-edit.c
 
-.PHONY: all test host-all host-test armv7-all qemu-test clean
+.PHONY: all test host-all host-test armv7-all qemu-test alpine-musl-all alpine-musl-test clean
 
 all: host-all
 test: host-test
 
-$(HOST_DIR)/bin $(TARGET_DIR)/bin:
+$(HOST_DIR)/bin $(TARGET_DIR)/bin $(OUT_DIR)/target-alpine-armv7/bin:
 	mkdir -p $@
 
 host-all: $(HOST_DIR)/bin
@@ -40,6 +40,21 @@ host-all: $(HOST_DIR)/bin
 host-test: host-all
 	$(HOST_DIR)/bin/test_kinora
 	./tests/run-smoke.sh $(HOST_DIR)/bin ""
+	python3 tests/test_ipc.py $(HOST_DIR)/bin
+	python3 tests/test_packaging.py
+	python3 tests/check_musl_portability.py
+
+alpine-musl-all: $(OUT_DIR)/target-alpine-armv7/bin
+	$(CC) $(CFLAGS_COMMON) -march=armv7-a -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard $(SYS_SRCS) system/powerd/kinora-powerd.c -o $(OUT_DIR)/target-alpine-armv7/bin/kinora-powerd
+	$(CC) $(CFLAGS_COMMON) -march=armv7-a -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard $(SYS_SRCS) system/netd/kinora-netd.c -o $(OUT_DIR)/target-alpine-armv7/bin/kinora-netd
+	$(CC) $(CFLAGS_COMMON) -march=armv7-a -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard $(SYS_SRCS) $(UI_SRCS) $(APP_SRCS) compositor/kinora-shell.c -o $(OUT_DIR)/target-alpine-armv7/bin/kinora-shell
+	$(CC) $(CFLAGS_COMMON) -march=armv7-a -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard $(SYS_SRCS) $(UI_SRCS) tests/test_kinora.c -o $(OUT_DIR)/target-alpine-armv7/bin/test_kinora
+	strip --strip-unneeded $(OUT_DIR)/target-alpine-armv7/bin/kinora-powerd $(OUT_DIR)/target-alpine-armv7/bin/kinora-netd $(OUT_DIR)/target-alpine-armv7/bin/kinora-shell
+
+alpine-musl-test: alpine-musl-all
+	$(OUT_DIR)/target-alpine-armv7/bin/test_kinora
+	./tests/run-smoke.sh $(OUT_DIR)/target-alpine-armv7/bin ""
+	python3 tests/test_ipc.py $(OUT_DIR)/target-alpine-armv7/bin
 
 armv7-all: $(TARGET_DIR)/bin
 	$(ARM_CC) $(CFLAGS_COMMON) $(ARM_ARCH_FLAGS) $(SYS_SRCS) system/powerd/kinora-powerd.c -o $(TARGET_DIR)/bin/kinora-powerd
@@ -51,6 +66,7 @@ armv7-all: $(TARGET_DIR)/bin
 qemu-test: armv7-all
 	$(QEMU_ARM) $(TARGET_DIR)/bin/test_kinora
 	./tests/run-smoke.sh $(TARGET_DIR)/bin "$(QEMU_ARM)"
+	python3 tests/test_ipc.py $(TARGET_DIR)/bin "$(QEMU_ARM)"
 
 clean:
 	rm -rf $(OUT_DIR)

@@ -1,0 +1,36 @@
+/*
+ * Kinora-OS J200G — Reference Stage B (Mainline 6.x) Board Overlay Snippet
+ *
+ * IMPORTANT: Pin numbers, I2C bus indices, interrupt GPIOs, and memory
+ * carveout addresses marked with placeholder comments MUST be verified against
+ * the physical SM-J200G stock DTB / OSRC source before flashing or booting.
+ *
+ * This file validates clean Device Tree syntax (`dtc`) in CI.
+ */
+
+/dts-v1/;
+
+/ {
+	compatible = "samsung,j2lte", "samsung,exynos3475";
+	model = "Samsung Galaxy J2 (SM-J200G / Kinora-OS)";
+
+	chosen {
+		/* Inherited linear framebuffer for simpledrm early bring-up */
+		bootargs = "console=tty0 kinora.board=j2elte";
+	};
+
+	/* Reference Zinitix BT532 binding compatible with drivers/input/touchscreen/zinitix.c */
+	reference_i2c_touch {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		touchscreen@20 {
+			compatible = "zinitix,bt532";
+			reg = <0x20>; /* VERIFY I2C address on physical SM-J200G */
+			touchscreen-size-x = <540>;
+			touchscreen-size-y = <960>;
+			/* interrupt-parent & interrupts: VERIFY from stock DTB */
+			/* vdd-supply & vddo-supply: VERIFY S2MPU03 LDO rails */
+		};
+	};
+};

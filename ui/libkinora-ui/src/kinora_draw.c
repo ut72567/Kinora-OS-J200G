@@ -280,10 +280,10 @@ void kinora_draw_app_header(kinora_surface_t *s, const char *title, const char *
     kinora_fill_rect(s, (kinora_rect_t){0, 42, s->width, 72}, KINORA_COL_SURFACE);
     kinora_fill_rect(s, (kinora_rect_t){0, 113, s->width, 1}, KINORA_COL_BORDER);
 
-    kinora_rect_t back = {14, 54, 72, 46};
-    kinora_draw_button(s, back, "< Back", false, false);
+    kinora_rect_t back = {14, 54, 88, 46};
+    kinora_draw_button(s, back, "Back", false, false);
     if (out_back_btn) *out_back_btn = back;
 
-    if (title) kinora_draw_text(s, 100, 56, title, KINORA_COL_TEXT, 2);
-    if (subtitle) kinora_draw_text(s, 100, 82, subtitle, KINORA_COL_MUTED, 1);
+    if (title) kinora_draw_text(s, 116, 56, title, KINORA_COL_TEXT, 2);
+    if (subtitle) kinora_draw_text(s, 116, 82, subtitle, KINORA_COL_MUTED, 1);
 }

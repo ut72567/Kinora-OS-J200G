@@ -40,7 +40,8 @@ $RUNNER "$BIN_DIR/kinora-netd" --once | grep -q "usb_gadget_present=1"
 echo "[*] Running kinora-shell --smoke-script ${RUNNER:+(via $RUNNER)}..."
 $RUNNER "$BIN_DIR/kinora-shell" --smoke-script "$TMP_ROOT/shots"
 
-for shot in 01-home.ppm 02-sysinfo.ppm 03-settings.ppm 04-terminal-osk.ppm 05-quick-settings.ppm; do
+for shot in 01-home.ppm 02-sysinfo.ppm 03-settings.ppm 04-terminal-osk.ppm 05-quick-settings.ppm \
+            06-files.ppm 07-editor.ppm 08-storage.ppm 09-switcher.ppm 10-power-menu.ppm; do
     f="$TMP_ROOT/shots/$shot"
     [ -s "$f" ] || { echo "[FAIL] Missing $f"; exit 1; }
     head -n 2 "$f" | tr '\n' ' ' | grep -q "P6 540 960" || { echo "[FAIL] Bad PPM header in $f"; exit 1; }

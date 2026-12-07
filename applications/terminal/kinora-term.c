@@ -131,7 +131,7 @@ void kinora_app_terminal_shutdown(void) {
 
 void kinora_app_terminal_draw(kinora_surface_t *s, bool osk_visible) {
     term_pump_pty();
-    int area_h = osk_visible ? 500 : (s->height - 144);
+    int area_h = osk_visible ? (622 - 114) : (s->height - 144 - 16);
     kinora_fill_rect(s, (kinora_rect_t){0, 114, s->width, area_h}, KINORA_COL_BLACK);
 
     /* Extra mobile terminal keys row */
@@ -141,7 +141,7 @@ void kinora_app_terminal_draw(kinora_surface_t *s, bool osk_visible) {
     kinora_draw_button(s, (kinora_rect_t){348, 122, 84, 38}, "Tab", false, false);
     kinora_draw_button(s, (kinora_rect_t){440, 122, 84, 38}, "Clr", false, false);
 
-    int term_h = osk_visible ? 426 : (s->height - 216);
+    int term_h = osk_visible ? 438 : (s->height - 216);
     kinora_fill_rounded_rect(s, (kinora_rect_t){14, 170, 512, term_h}, 10,
                              KINORA_COL_SURFACE, KINORA_COL_BORDER);
 
