@@ -1,0 +1,31 @@
+# Build artifacts & intermediate outputs
+out/
+build/
+*.o
+*.a
+*.so
+*.d
+*.img
+*.dtb
+*.cpio
+*.cpio.*
+*.tar.gz
+*.tar.xz
+*.ext4
+*.ppm
+*.png
+
+# Kernel & external source checkouts (keep out-of-tree)
+kernel/src/
+boot/uniloader/src/
+vendor/
+
+# IDE & OS clutter
+.DS_Store
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+__pycache__/
+*.pyc
