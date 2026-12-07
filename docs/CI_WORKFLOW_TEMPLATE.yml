@@ -1,0 +1,58 @@
+name: Kinora-OS J200G CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  host-build-and-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install host & ARMv7 cross-compilation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential gcc-arm-linux-gnueabihf qemu-user-static \
+            python3 cpio gzip device-tree-compiler
+
+      - name: Verify host environment & packaging scripts
+        run: |
+          ./scripts/verify-env.sh
+          make host-test MAKE_JOBS=2
+
+      - name: Cross-compile ARMv7 static binaries & QEMU smoke test
+        run: |
+          make armv7-all MAKE_JOBS=2
+          make qemu-test
+
+      - name: Test boot.img v0 + initramfs packaging
+        run: |
+          ./scripts/build-initramfs.sh out
+          dd if=/dev/zero of=out/dummy-zImage bs=1024 count=32
+          ./scripts/build-bootimg.sh out/dummy-zImage out/initramfs.cpio.gz out/test-boot.img
+          python3 -c "import boot.mkbootimg.kinora_mkbootimg as m; i=m.inspect_bootimg('out/test-boot.img'); assert i['seandroid_trailer'] and i['pagesize']==2048"
+
+  alpine-armv7-rootfs-check:
+    runs-on: ubuntu-24.04
+    needs: host-build-and-tests
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up QEMU for ARMv7 container execution
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm
+
+      - name: Build & test Alpine ARMv7 musl userspace inside container
+        run: |
+          docker run --rm --platform linux/arm/v7 -v "${{ github.workspace }}:/src" -w /src alpine:3.21 sh -euxc '
+            apk add --no-cache build-base linux-headers python3 bash cpio e2fsprogs dtc
+            make CC=gcc MAKE_JOBS=2 alpine-musl-test
+            ./scripts/build-rootfs-alpine.sh out --ext4 32
+            e2fsck -fn out/kinora-rootfs.ext4
+          '
