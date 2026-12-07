@@ -1,8 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include "../include/kinora_ui.h"
-
-#include <drm/drm.h>
-#include <drm/drm_mode.h>
+#include "kinora_drm_uapi.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <linux/fb.h>
