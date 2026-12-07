@@ -1,0 +1,6 @@
+# Kinora-OS J200G Filesystem Table (flash-wear conscious)
+proc            /proc       proc    defaults                    0 0
+sysfs           /sys        sysfs   defaults                    0 0
+tmpfs           /tmp        tmpfs   nosuid,nodev,size=64M       0 0
+tmpfs           /run        tmpfs   nosuid,nodev,size=32M       0 0
+tmpfs           /var/log    tmpfs   nosuid,nodev,size=4M        0 0

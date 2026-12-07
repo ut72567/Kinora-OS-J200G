@@ -1,0 +1,26 @@
+# Kinora-OS J200G — Alpine Linux armv7 Package Manifest
+# Target: ARMv7-A hard-float (Alpine 'armv7', NOT 'armhf')
+
+# Base system & init
+alpine-baselayout
+busybox
+openrc
+eudev
+util-linux
+e2fsprogs
+
+# Seat, input & minimal graphics runtime
+seatd
+libinput
+mesa-dri-gallium
+
+# Networking & diagnostics (kernel-agnostic; wpa_supplicant works on 3.10 & 6.x)
+wpa_supplicant
+dhcpcd
+iproute2
+openssh-server
+bluez
+
+# Resource safety
+earlyoom
+ttf-dejavu

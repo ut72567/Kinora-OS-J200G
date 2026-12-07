@@ -1,0 +1,6 @@
+NAME="Kinora-OS J200G"
+ID=kinora
+VERSION_ID=0.1.0-dev
+PRETTY_NAME="Kinora-OS 0.1.0-dev (SM-J200G / Exynos 3475)"
+HOME_URL="https://github.com/ut72567/Kinora-OS-J200G"
+ARCH="armv7"
